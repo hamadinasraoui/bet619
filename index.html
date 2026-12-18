@@ -281,5 +281,12 @@ db.auth.onAuthStateChange((event, session) => {
 refresh();
 </script>
 
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("signupBtn").onclick = signup;
+  document.getElementById("loginBtn").onclick = login;
+  document.getElementById("logoutBtn").onclick = logout;
+});
+  </script>
 </body>
 </html>
