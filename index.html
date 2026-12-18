@@ -3,290 +3,285 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BET619</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BET619 - Quiz Sportif</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
-  background: #07172e;
-  color: white;
   font-family: Arial, sans-serif;
+  background: #eef3ff;
+  color: #172554;
+}
+header {
+  background: #123b91;
+  color: white;
+  padding: 24px;
   text-align: center;
 }
-
-header {
-  background: #102d55;
-  padding: 25px;
-  color: #48a9ff;
-  font-size: 30px;
-  font-weight: bold;
-}
-
 main {
-  max-width: 440px;
+  max-width: 600px;
   margin: 25px auto;
   padding: 15px;
 }
-
 .card {
-  background: #102746;
+  background: white;
   padding: 22px;
+  margin-bottom: 18px;
   border-radius: 14px;
-  margin: 18px 0;
+  box-shadow: 0 3px 12px #00000012;
 }
-
 input {
   width: 100%;
-  padding: 14px;
+  padding: 13px;
   margin: 8px 0;
-  border: 0;
-  border-radius: 7px;
+  border: 1px solid #ccd5e5;
+  border-radius: 8px;
 }
-
 button {
-  background: #087ee5;
-  color: white;
   border: 0;
-  padding: 13px 20px;
-  border-radius: 7px;
-  margin: 7px;
+  padding: 12px 18px;
+  margin: 5px 3px;
+  border-radius: 8px;
+  background: #1554c0;
+  color: white;
   cursor: pointer;
 }
-
-button:hover {
-  background: #0064bd;
-}
-
-.small {
-  color: #a9c5e5;
-  font-size: 14px;
-}
-
+button:hover { background: #0c347e; }
+.secondary { background: #64748b; }
 #status {
-  color: #8bcaff;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #e5edff;
   overflow-wrap: anywhere;
 }
-
-[hidden] {
-  display: none !important;
-}
+.hidden { display: none; }
 </style>
 </head>
 
 <body>
 
-<header>BET619</header>
+<header>
+  <h1>BET619</h1>
+  <p>Plateforme de quiz et de culture sportive</p>
+</header>
 
 <main>
 
-<h2>Bienvenue sur BET619</h2>
-<p class="small">Plateforme de quiz et de culture sportive</p>
+<section class="card" id="authSection">
+  <h2>Bienvenue sur BET619</h2>
+  <p>Créez votre compte ou connectez-vous.</p>
 
-<div class="card" id="auth">
+  <input id="email" type="email"
+         placeholder="Adresse e-mail">
 
-<h3>Créer un compte</h3>
+  <input id="password" type="password"
+         placeholder="Mot de passe (8 caractères minimum)">
 
-<input id="email" type="email"
-placeholder="Adresse e-mail">
+  <button id="signupBtn">S'inscrire</button>
+  <button id="loginBtn">Se connecter</button>
+</section>
 
-<input id="password" type="password"
-placeholder="Mot de passe (8 caractères minimum)">
+<section class="card hidden" id="profileSection">
+  <h2>Mon profil</h2>
+  <p id="userEmail"></p>
+  <p>Mes points virtuels :
+    <strong id="points">---</strong>
+  </p>
+  <button id="logoutBtn" class="secondary">
+    Déconnexion
+  </button>
+</section>
 
-<button id="signupBtn">S'inscrire</button>
+<section class="card">
+  <h2>Quiz sportifs</h2>
+  <p>Quelle équipe nationale a remporté la Coupe du monde 2022 ?</p>
 
-<button id="loginBtn">Se connecter</button>
+  <button class="answerBtn" data-answer="wrong">France</button>
+  <button class="answerBtn" data-answer="correct">Argentine</button>
+  <button class="answerBtn" data-answer="wrong">Brésil</button>
 
+  <p id="quizResult"></p>
+  <p>Les quiz sont éducatifs. Aucun pari ni argent réel.</p>
+</section>
+
+<div id="status" role="status" aria-live="polite">
+  Bienvenue sur BET619.
 </div>
-
-<div class="card" id="profile" hidden>
-
-<h3>Mon compte</h3>
-
-<p id="userEmail"></p>
-
-<p>Mon solde virtuel</p>
-
-<h2 id="points">Chargement...</h2>
-
-<button id="logoutBtn">Déconnexion</button>
-
-</div>
-
-<div class="card">
-
-<h3>Quiz sportifs</h3>
-
-<p>Testez vos connaissances sportives.</p>
-
-<p class="small">
-Les quiz sont éducatifs. Les points sont virtuels et sans valeur monétaire.
-</p>
-
-</div>
-
-<p id="status"></p>
 
 </main>
 
 <script>
-const URL = "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
+document.addEventListener("DOMContentLoaded", function () {
 
-const KEY = "sb_publishable_Dr2xyjq__kZXbLFGgeUcdw_KI7JIlWr";
+  const SUPABASE_URL =
+    "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
 
-const db = window.supabase.createClient(URL, KEY);
+  const SUPABASE_KEY =
+    "sb_publishable_Dr2xyjq__kZXbLFGgeUcdw_KI7JIlWr";
 
-const statusBox = document.getElementById("status");
+  const statusBox = document.getElementById("status");
 
-function message(text) {
-  statusBox.textContent = text;
-}
+  function message(text) {
+    statusBox.textContent = text;
+  }
 
-function setLoading(loading) {
-  document.getElementById("signupBtn").disabled = loading;
-  document.getElementById("loginBtn").disabled = loading;
-  document.getElementById("logoutBtn").disabled = loading;
-}
-
-async function signup() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || password.length < 8) {
-    message("Entrez un e-mail valide et un mot de passe de 8 caractères minimum.");
+  if (!window.supabase) {
+    message("Erreur : impossible de charger le service.");
     return;
   }
 
-  setLoading(true);
-  message("Inscription en cours...");
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-  try {
-    const { data, error } = await db.auth.signUp({
-      email: email,
-      password: password
-    });
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
 
-    if (error) throw error;
+  async function signup() {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-    if (data.session) {
-      message("Compte créé avec succès !");
-      await refresh();
-    } else {
-      message("Inscription envoyée. Vérifiez votre e-mail pour confirmer votre compte.");
-    }
-
-  } catch (error) {
-    message("Erreur : " + error.message);
-  } finally {
-    setLoading(false);
-  }
-}
-
-async function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) {
-    message("Entrez votre e-mail et votre mot de passe.");
-    return;
-  }
-
-  setLoading(true);
-  message("Connexion en cours...");
-
-  try {
-    const { error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) throw error;
-
-    await refresh();
-    message("Connexion réussie !");
-
-  } catch (error) {
-    message("Erreur : " + error.message);
-  } finally {
-    setLoading(false);
-  }
-}
-
-async function logout() {
-  setLoading(true);
-
-  try {
-    const { error } = await db.auth.signOut();
-
-    if (error) throw error;
-
-    await refresh();
-    message("Vous êtes déconnecté.");
-
-  } catch (error) {
-    message("Erreur : " + error.message);
-  } finally {
-    setLoading(false);
-  }
-}
-
-async function refresh() {
-  try {
-    const { data, error } = await db.auth.getUser();
-
-    if (error) throw error;
-
-    const user = data.user;
-
-    document.getElementById("auth").hidden = !!user;
-    document.getElementById("profile").hidden = !user;
-
-    if (!user) return;
-
-    document.getElementById("userEmail").textContent = user.email;
-
-    const { data: player, error: profileError } = await db
-      .from("players")
-      .select("points")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError) {
-      message("Profil indisponible : " + profileError.message);
+    if (!email || password.length < 8) {
+      message("Entrez un e-mail valide et un mot de passe de 8 caractères minimum.");
       return;
     }
 
-    document.getElementById("points").textContent =
-      Number(player.points).toLocaleString("fr-FR") + " points";
+    message("Inscription en cours...");
 
-  } catch (error) {
-    message("Erreur : " + error.message);
+    try {
+      const { data, error } = await db.auth.signUp({
+        email: email,
+        password: password
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        message("Compte créé avec succès !");
+        await refresh();
+      } else {
+        message("Inscription envoyée. Vérifiez votre e-mail pour confirmer votre compte.");
+      }
+
+    } catch (error) {
+      message("Erreur : " + error.message);
+    }
   }
-}
 
-document.getElementById("signupBtn").addEventListener("click", signup);
-document.getElementById("loginBtn").addEventListener("click", login);
-document.getElementById("logoutBtn").addEventListener("click", logout);
+  async function login() {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-    setTimeout(refresh, 0);
+    if (!email || !password) {
+      message("Entrez votre e-mail et votre mot de passe.");
+      return;
+    }
+
+    message("Connexion en cours...");
+
+    try {
+      const { error } = await db.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) throw error;
+
+      message("Connexion réussie !");
+      await refresh();
+
+    } catch (error) {
+      message("Erreur : " + error.message);
+    }
   }
+
+  async function logout() {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      message("Erreur : " + error.message);
+      return;
+    }
+
+    message("Vous êtes déconnecté.");
+    await refresh();
+  }
+
+  async function refresh() {
+    try {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      const session = data.session;
+
+      document.getElementById("authSection")
+        .classList.toggle("hidden", !!session);
+
+      document.getElementById("profileSection")
+        .classList.toggle("hidden", !session);
+
+      if (!session) return;
+
+      document.getElementById("userEmail").textContent =
+        session.user.email;
+
+      const { data: player, error: playerError } =
+        await db.from("players")
+          .select("username, points")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+      if (playerError) throw playerError;
+
+      if (player) {
+        document.getElementById("points").textContent =
+          player.points;
+      } else {
+        document.getElementById("points").textContent =
+          "Profil en attente";
+      }
+
+    } catch (error) {
+      message("Erreur de profil : " + error.message);
+    }
+  }
+
+  document.getElementById("signupBtn")
+    .addEventListener("click", signup);
+
+  document.getElementById("loginBtn")
+    .addEventListener("click", login);
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click", logout);
+
+  document.querySelectorAll(".answerBtn")
+    .forEach(function(button) {
+      button.addEventListener("click", function() {
+        const result = document.getElementById("quizResult");
+
+        result.textContent =
+          button.dataset.answer === "correct"
+          ? "Bonne réponse ! Bravo."
+          : "Réponse incorrecte. Réessayez.";
+      });
+    });
+
+  db.auth.onAuthStateChange(function() {
+    refresh();
+  });
+
+  refresh();
+
 });
-
-refresh();
 </script>
 
-  <script>
-document.addEventListener("DOMContentLoaded", function () {
-  document.getElementById("signupBtn").onclick = signup;
-  document.getElementById("loginBtn").onclick = login;
-  document.getElementById("logoutBtn").onclick = logout;
-});
-  </script>
 </body>
 </html>
