@@ -78,7 +78,38 @@ async function login(){
  if(error){message(error.message);return;}
  await refresh();
 }
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
+ if(!email || password.length<8){
+  message("Entrez un e-mail et un mot de passe de 8 caractères minimum.");
+  return;
+ }
+
+ const {error}=await db.auth.signUp({email,password});
+
+ if(error){
+  message(error.message);
+  return;
+ }
+
+ message("Inscription envoyée. Vérifiez votre e-mail.");
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  message(error.message);
+  return;
+ }
+
+ await refresh();
+}
 async function logout(){
  await db.auth.signOut();
  await refresh();
