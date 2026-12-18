@@ -1,10 +1,114 @@
-BET619
-Bienvenue sur notre plateforme sportive virtuelle
-Matchs de démonstration
-Real Madrid - Barcelona
-Real Madrid Match nul Barcelona
-Paris - Marseille
-Paris Match nul Marseille
-Simulation uniquement - Points virtuels
-Solde: 10 000 points
-BET619 VERSION 2
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BET619</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;background:#07172e;color:white;font-family:Arial;text-align:center}
+header{background:#102d55;padding:25px;color:#48a9ff;font-size:30px;font-weight:bold}
+main{max-width:420px;margin:30px auto;padding:20px}
+.card{background:#102746;padding:22px;border-radius:14px;margin:18px 0}
+input{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border:0;border-radius:7px}
+button{background:#087ee5;color:white;border:0;padding:13px 20px;border-radius:7px;margin:7px;cursor:pointer}
+button:hover{background:#0064bd}
+.small{color:#a9c5e5;font-size:14px}
+#status{color:#8bcaff;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>BET619</header>
+<main>
+<h2>Bienvenue sur BET619</h2>
+<p class="small">Plateforme de quiz et de culture sportive</p>
+
+<div class="card" id="auth">
+<h3>Créer un compte</h3>
+<input id="email" type="email" placeholder="Adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="signup()">S'inscrire</button>
+<button onclick="login()">Se connecter</button>
+</div>
+
+<div class="card" id="profile" hidden>
+<h3>Mon compte</h3>
+<p id="userEmail"></p>
+<p>Mon solde</p>
+<h2 id="points">10 000 points</h2>
+<button onclick="logout()">Déconnexion</button>
+</div>
+
+<div class="card">
+<h3>Quiz sportifs</h3>
+<p>Testez vos connaissances sportives.</p>
+<p class="small">Les quiz et les points sont virtuels et éducatifs.</p>
+</div>
+
+<p id="status"></p>
+</main>
+
+<script>
+const URL = "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
+const KEY = "sb_publishable_Dr2xyjq__kZXbLFGgeUcdw_KI7JIlWr";
+const db = supabase.createClient(URL, KEY);
+
+function message(t){
+ document.getElementById("status").textContent=t;
+}
+
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || password.length<8){
+  message("Entrez un e-mail et un mot de passe de 8 caractères minimum.");
+  return;
+ }
+ const {error}=await db.auth.signUp({email,password});
+ if(error){message(error.message);return;}
+ message("Inscription envoyée. Vérifiez votre e-mail si une confirmation est demandée.");
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return;}
+ await refresh();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ await refresh();
+ message("Vous êtes déconnecté.");
+}
+
+async function refresh(){
+ const {data}=await db.auth.getUser();
+ const user=data.user;
+ document.getElementById("auth").hidden=!!user;
+ document.getElementById("profile").hidden=!user;
+ if(!user)return;
+
+ document.getElementById("userEmail").textContent=user.email;
+
+ const {data:player,error}=await db
+  .from("players")
+  .select("points")
+  .eq("id",user.id)
+  .single();
+
+ if(error){
+  message("Profil en attente. Vérifiez la confirmation de votre compte.");
+  return;
+ }
+ document.getElementById("points").textContent=
+  Number(player.points).toLocaleString("fr-FR")+" points";
+}
+
+db.auth.onAuthStateChange(()=>refresh());
+refresh();
+</script>
+</body>
+</html>
