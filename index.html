@@ -296,6 +296,27 @@
     }
   }
 
+  async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    message("Entrez votre adresse e-mail.");
+    return;
+  }
+
+  loading(true);
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://hamadinasraoui.github.io/bet619/"
+    });
+    if (error) throw error;
+    message("Lien envoyé. Vérifiez votre boîte e-mail.");
+  } catch (error) {
+    message("Erreur : " + error.message);
+  } finally {
+    loading(false);
+  }
+}
   async function logout() {
     loading(true);
 
@@ -317,8 +338,9 @@
 
   // Connexion des trois boutons
   signupBtn.addEventListener("click", signup);
-  loginBtn.addEventListener("click", login);
-  logoutBtn.addEventListener("click", logout);
+loginBtn.addEventListener("click", login);
+document.getElementById("resetPasswordBtn")?.addEventListener("click", resetPassword);
+logoutBtn.addEventListener("click", logout);
 
   // Questions éducatives
   document.querySelectorAll(".answerBtn")
