@@ -357,10 +357,10 @@ logoutBtn.addEventListener("click", logout);
 
   // Mise à jour de la session
   db.auth.onAuthStateChange(function () {
-    refresh();
+  
+      document.getElementById("resetPasswordBtn")
+    .addEventListener("click", resetPassword);refresh();
   });
-
-  refresh();
 
 })();
 </script>
