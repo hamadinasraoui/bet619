@@ -252,8 +252,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  document.getElementById("signupBtn")
-    .addEventListener("click", signup);
+  document.getElementById("signupBtn").addEventListener("click", function() {
+  alert("Le bouton fonctionne !");
+});
 
   document.getElementById("loginBtn")
     .addEventListener("click", login);
