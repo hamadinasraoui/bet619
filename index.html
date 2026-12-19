@@ -304,7 +304,9 @@
   }
 
   document.getElementById("signupBtn")
-    .addEventListener("click", signup);
+    .addEventListener("click", function () {
+  message("Le bouton fonctionne !");
+});
 
   document.getElementById("loginBtn")
     .addEventListener("click", login);
