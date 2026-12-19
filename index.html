@@ -97,19 +97,15 @@
     <h2>Bienvenue sur BET619</h2>
     <p>Créez votre compte ou connectez-vous.</p>
 
-    <input
-      id="email"
+    <input id="email"
       type="email"
       placeholder="Adresse e-mail"
-      autocomplete="email"
-    >
+      autocomplete="email">
 
-    <input
-      id="password"
+    <input id="password"
       type="password"
       placeholder="Mot de passe (8 caractères minimum)"
-      autocomplete="current-password"
-    >
+      autocomplete="current-password">
 
     <button id="signupBtn" type="button">S'inscrire</button>
     <button id="loginBtn" type="button">Se connecter</button>
@@ -118,7 +114,10 @@
   <section class="card hidden" id="profileSection">
     <h2>Mon profil</h2>
     <p id="userEmail"></p>
-    <p>Mes points virtuels : <strong id="points">---</strong></p>
+    <p>Mes points virtuels :
+      <strong id="points">---</strong>
+    </p>
+
     <button id="logoutBtn" class="secondary" type="button">
       Déconnexion
     </button>
@@ -170,10 +169,14 @@
     statusBox.textContent = text;
   }
 
+  const signupBtn = document.getElementById("signupBtn");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
   function loading(value) {
-    document.getElementById("signupBtn").disabled = value;
-    document.getElementById("loginBtn").disabled = value;
-    document.getElementById("logoutBtn").disabled = value;
+    signupBtn.disabled = value;
+    loginBtn.disabled = value;
+    logoutBtn.disabled = value;
   }
 
   if (!window.supabase) {
@@ -222,8 +225,11 @@
   }
 
   async function signup() {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
 
     if (!email || password.length < 8) {
       message("Entrez un e-mail valide et un mot de passe de 8 caractères minimum.");
@@ -250,14 +256,18 @@
 
     } catch (error) {
       message("Erreur : " + error.message);
+
     } finally {
       loading(false);
     }
   }
 
   async function login() {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
 
     if (!email || !password) {
       message("Entrez votre e-mail et votre mot de passe.");
@@ -280,6 +290,7 @@
 
     } catch (error) {
       message("Erreur : " + error.message);
+
     } finally {
       loading(false);
     }
@@ -298,21 +309,18 @@
 
     } catch (error) {
       message("Erreur : " + error.message);
+
     } finally {
       loading(false);
     }
   }
 
-  document.getElementById("signupBtn")
-  .addEventListener("click", signup);
-});
+  // Connexion des trois boutons
+  signupBtn.addEventListener("click", signup);
+  loginBtn.addEventListener("click", login);
+  logoutBtn.addEventListener("click", logout);
 
-  document.getElementById("loginBtn")
-    .addEventListener("click", login);
-
-  document.getElementById("logoutBtn")
-    .addEventListener("click", logout);
-
+  // Questions éducatives
   document.querySelectorAll(".answerBtn")
     .forEach(function (button) {
       button.addEventListener("click", function () {
@@ -323,6 +331,7 @@
       });
     });
 
+  // Mise à jour de la session
   db.auth.onAuthStateChange(function () {
     refresh();
   });
