@@ -2,65 +2,86 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BET619 - Quiz Sportif</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BET619 - Quiz Sportif</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #eef3ff;
-  color: #172554;
-}
-header {
-  background: #123b91;
-  color: white;
-  padding: 24px;
-  text-align: center;
-}
-main {
-  max-width: 600px;
-  margin: 25px auto;
-  padding: 15px;
-}
-.card {
-  background: white;
-  padding: 22px;
-  margin-bottom: 18px;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px #00000012;
-}
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border: 1px solid #ccd5e5;
-  border-radius: 8px;
-}
-button {
-  border: 0;
-  padding: 12px 18px;
-  margin: 5px 3px;
-  border-radius: 8px;
-  background: #1554c0;
-  color: white;
-  cursor: pointer;
-}
-button:hover { background: #0c347e; }
-.secondary { background: #64748b; }
-#status {
-  padding: 12px;
-  margin: 12px 0;
-  border-radius: 8px;
-  background: #e5edff;
-  overflow-wrap: anywhere;
-}
-.hidden { display: none; }
-</style>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef3ff;
+      color: #172554;
+    }
+
+    header {
+      background: #123b91;
+      color: white;
+      text-align: center;
+      padding: 25px 12px;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #00000012;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ccd5e5;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 17px;
+      margin: 5px 3px;
+      border: 0;
+      border-radius: 8px;
+      background: #1554c0;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .secondary { background: #64748b; }
+    .hidden { display: none; }
+
+    #status {
+      background: #e5edff;
+      padding: 13px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      padding: 15px;
+      font-size: 13px;
+    }
+  </style>
 </head>
 
 <body>
@@ -72,52 +93,72 @@ button:hover { background: #0c347e; }
 
 <main>
 
-<section class="card" id="authSection">
-  <h2>Bienvenue sur BET619</h2>
-  <p>Créez votre compte ou connectez-vous.</p>
+  <section class="card" id="authSection">
+    <h2>Bienvenue sur BET619</h2>
+    <p>Créez votre compte ou connectez-vous.</p>
 
-  <input id="email" type="email"
-         placeholder="Adresse e-mail">
+    <input
+      id="email"
+      type="email"
+      placeholder="Adresse e-mail"
+      autocomplete="email"
+    >
 
-  <input id="password" type="password"
-         placeholder="Mot de passe (8 caractères minimum)">
+    <input
+      id="password"
+      type="password"
+      placeholder="Mot de passe (8 caractères minimum)"
+      autocomplete="current-password"
+    >
 
-  <button id="signupBtn">S'inscrire</button>
-  <button id="loginBtn">Se connecter</button>
-</section>
+    <button id="signupBtn" type="button">S'inscrire</button>
+    <button id="loginBtn" type="button">Se connecter</button>
+  </section>
 
-<section class="card hidden" id="profileSection">
-  <h2>Mon profil</h2>
-  <p id="userEmail"></p>
-  <p>Mes points virtuels :
-    <strong id="points">---</strong>
-  </p>
-  <button id="logoutBtn" class="secondary">
-    Déconnexion
-  </button>
-</section>
+  <section class="card hidden" id="profileSection">
+    <h2>Mon profil</h2>
+    <p id="userEmail"></p>
+    <p>Mes points virtuels : <strong id="points">---</strong></p>
+    <button id="logoutBtn" class="secondary" type="button">
+      Déconnexion
+    </button>
+  </section>
 
-<section class="card">
-  <h2>Quiz sportifs</h2>
-  <p>Quelle équipe nationale a remporté la Coupe du monde 2022 ?</p>
+  <section class="card">
+    <h2>Quiz sportifs</h2>
+    <p>Quelle équipe a remporté la Coupe du monde 2022 ?</p>
 
-  <button class="answerBtn" data-answer="wrong">France</button>
-  <button class="answerBtn" data-answer="correct">Argentine</button>
-  <button class="answerBtn" data-answer="wrong">Brésil</button>
+    <button class="answerBtn" data-answer="wrong" type="button">
+      France
+    </button>
 
-  <p id="quizResult"></p>
-  <p>Les quiz sont éducatifs. Aucun pari ni argent réel.</p>
-</section>
+    <button class="answerBtn" data-answer="correct" type="button">
+      Argentine
+    </button>
 
-<div id="status" role="status" aria-live="polite">
-  Bienvenue sur BET619.
-</div>
+    <button class="answerBtn" data-answer="wrong" type="button">
+      Brésil
+    </button>
+
+    <p id="quizResult"></p>
+    <p>Quiz éducatifs avec points virtuels uniquement.</p>
+  </section>
+
+  <div id="status" role="status" aria-live="polite">
+    Bienvenue sur BET619.
+  </div>
 
 </main>
 
+<footer>
+  BET619 - Culture sportive et apprentissage
+</footer>
+
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-  alert("BET619 JavaScript fonctionne !");
+(function () {
+  "use strict";
+
+  const SUPABASE_URL =
     "https://kxtvcwqqhpdhtpkhfsks.supabase.co";
 
   const SUPABASE_KEY =
@@ -129,8 +170,14 @@ document.addEventListener("DOMContentLoaded", function () {
     statusBox.textContent = text;
   }
 
+  function loading(value) {
+    document.getElementById("signupBtn").disabled = value;
+    document.getElementById("loginBtn").disabled = value;
+    document.getElementById("logoutBtn").disabled = value;
+  }
+
   if (!window.supabase) {
-    message("Erreur : impossible de charger le service.");
+    message("Erreur : le service Supabase n'a pas été chargé.");
     return;
   }
 
@@ -139,18 +186,51 @@ document.addEventListener("DOMContentLoaded", function () {
     SUPABASE_KEY
   );
 
-  const emailInput = document.getElementById("email");
-  const passwordInput = document.getElementById("password");
+  async function refresh() {
+    try {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      const session = data.session;
+
+      document.getElementById("authSection")
+        .classList.toggle("hidden", !!session);
+
+      document.getElementById("profileSection")
+        .classList.toggle("hidden", !session);
+
+      if (!session) return;
+
+      document.getElementById("userEmail").textContent =
+        session.user.email || "";
+
+      const { data: player, error: playerError } =
+        await db.from("players")
+          .select("username, points")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+      if (playerError) throw playerError;
+
+      document.getElementById("points").textContent =
+        player ? player.points : "Profil en attente";
+
+    } catch (error) {
+      message("Erreur de profil : " + error.message);
+    }
+  }
 
   async function signup() {
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
     if (!email || password.length < 8) {
       message("Entrez un e-mail valide et un mot de passe de 8 caractères minimum.");
       return;
     }
 
+    loading(true);
     message("Inscription en cours...");
 
     try {
@@ -170,18 +250,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
     } catch (error) {
       message("Erreur : " + error.message);
+    } finally {
+      loading(false);
     }
   }
 
   async function login() {
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
     if (!email || !password) {
       message("Entrez votre e-mail et votre mot de passe.");
       return;
     }
 
+    loading(true);
     message("Connexion en cours...");
 
     try {
@@ -197,64 +280,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     } catch (error) {
       message("Erreur : " + error.message);
+    } finally {
+      loading(false);
     }
   }
 
   async function logout() {
-    const { error } = await db.auth.signOut();
+    loading(true);
 
-    if (error) {
-      message("Erreur : " + error.message);
-      return;
-    }
-
-    message("Vous êtes déconnecté.");
-    await refresh();
-  }
-
-  async function refresh() {
     try {
-      const { data, error } = await db.auth.getSession();
+      const { error } = await db.auth.signOut();
 
       if (error) throw error;
 
-      const session = data.session;
-
-      document.getElementById("authSection")
-        .classList.toggle("hidden", !!session);
-
-      document.getElementById("profileSection")
-        .classList.toggle("hidden", !session);
-
-      if (!session) return;
-
-      document.getElementById("userEmail").textContent =
-        session.user.email;
-
-      const { data: player, error: playerError } =
-        await db.from("players")
-          .select("username, points")
-          .eq("id", session.user.id)
-          .maybeSingle();
-
-      if (playerError) throw playerError;
-
-      if (player) {
-        document.getElementById("points").textContent =
-          player.points;
-      } else {
-        document.getElementById("points").textContent =
-          "Profil en attente";
-      }
+      message("Déconnexion réussie.");
+      await refresh();
 
     } catch (error) {
-      message("Erreur de profil : " + error.message);
+      message("Erreur : " + error.message);
+    } finally {
+      loading(false);
     }
   }
 
-  document.getElementById("signupBtn").addEventListener("click", function() {
-  alert("Le bouton fonctionne !");
-});
+  document.getElementById("signupBtn")
+    .addEventListener("click", signup);
 
   document.getElementById("loginBtn")
     .addEventListener("click", login);
@@ -263,24 +313,22 @@ document.addEventListener("DOMContentLoaded", function () {
     .addEventListener("click", logout);
 
   document.querySelectorAll(".answerBtn")
-    .forEach(function(button) {
-      button.addEventListener("click", function() {
-        const result = document.getElementById("quizResult");
-
-        result.textContent =
+    .forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.getElementById("quizResult").textContent =
           button.dataset.answer === "correct"
-          ? "Bonne réponse ! Bravo."
-          : "Réponse incorrecte. Réessayez.";
+            ? "Bonne réponse ! Bravo."
+            : "Réponse incorrecte. Réessayez.";
       });
     });
 
-  db.auth.onAuthStateChange(function() {
+  db.auth.onAuthStateChange(function () {
     refresh();
   });
 
   refresh();
 
-});
+})();
 </script>
 
 </body>
